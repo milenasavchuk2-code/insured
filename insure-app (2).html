@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InSure</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root {
+  --primary:       #B7C2BB;
+  --primary-deep:  #8E9A91;
+  --primary-dark:  #6B7A70;
+  --bg-page:       #F8F9F4;
+  --bg-soft:       #FAF9F5;
+  --bg-panel:      #FFFFFF;
+  --bg-panel2:     #F4F6F4;
+  --border:        #D6DDD8;
+  --border-light:  #E8EDEA;
+  --text-main:     #2C3830;
+  --text-mid:      #5A6860;
+  --text-muted:    #8E9A91;
+  --accent:        #4A7A5A;
+  --accent-hover:  #3A6449;
+  --accent-light:  #EBF2ED;
+  --danger:        #C0392B;
+  --danger-light:  #FDECEA;
+  --warning:       #A0732A;
+  --warning-light: #FDF3E3;
+  --success:       #2E7D4F;
+  --success-light: #E8F5EE;
+  --white:         #FFFFFF;
+  --shadow-sm:  0 1px 4px rgba(44,56,48,0.07);
+  --shadow-md:  0 4px 18px rgba(44,56,48,0.11);
+  --shadow-lg:  0 10px 40px rgba(44,56,48,0.15);
+  --r:  12px;
+  --r-sm: 8px;
+}
+
+/* ═══════════════════════════════════════
+   RESET + BASE
+═══════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { height:100%; }
+
+body {
+  font-family: 'Jost', sans-serif;
+  background: var(--bg-page);
+  color: var(--text-main);
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+button { cursor: pointer; font-family: 'Jost', sans-serif; }
+input, select, textarea { font-family: 'Jost', sans-serif; }
+
+/* ═══════════════════════════════════════
+   PAGE ENGINE
+═══════════════════════════════════════ */
+.page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-page);
+  transform: translateX(100%);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  overflow: hidden;
+}
+
+.page.active   { transform: translateX(0); }
+.page.exit-left { transform: translateX(-30%); }
+
+/* ═══════════════════════════════════════
+   SHARED TOPBAR
+═══════════════════════════════════════ */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  height: 58px;
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  gap: 1rem;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  z-index: 10;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 0.3rem 0.85rem 0.3rem 0.65rem;
+  color: var(--text-mid);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.back-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-light);
+}
+
+.back-arrow {
+  width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.topbar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  color: var(--text-main);
+  flex: 1;
+  text-align: center;
+  margin-right: 80px; /* compensate for back btn width */
+}
+
+.topbar-right {
+  position: absolute;
+  right: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lang-pill {
+  background: var(--bg-panel2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  letter-spacing: 0.04em;
+  transition: all 0.2s;
+}
+
+.lang-pill:hover { background: var(--accent-light); color: var(--accent); }
+
+.user-avatar {
+  width: 30px; height: 30px;
+  background: var(--primary);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.logout-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+.logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+/* ═══════════════════════════════════════
+   PAGE SCROLL BODY
+═══════════════════════════════════════ */
+.page-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ═══════════════════════════════════════
+   AUTH SCREEN
+═══════════════════════════════════════ */
+#pg-auth {
+  transform: translateX(0);
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-page);
+  position: fixed;
+}
+
+#pg-auth::before {
+  content: '';
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 450px; height: 450px;
+  background: radial-gradient(circle, rgba(183,194,187,0.35) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+#pg-auth::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; left: -80px;
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(107,122,112,0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.auth-card {
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  width: 420px;
+  max-width: 94vw;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  animation: cardIn 0.55s cubic-bezier(0.22,1,0.36,1);
+}
+
+@keyframes cardIn {
+  from { opacity:0; transform:translateY(28px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.auth-head {
+  background: linear-gradient(140deg, #4A7A5A 0%, #6B7A70 100%);
+  padding: 2.25rem 2.5rem 1.75rem;
+  text-align: center;
+  position: relative;
+}
+
+.auth-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.1rem;
+  color: var(--white);
+  letter-spacing: -0.02em;
+  display: block;
+}
+
+.auth-logo em {
+  font-style: italic;
+  opacity: 0.9;
+}
+
+.auth-tagline {
+  color: rgba(255,255,255,0.65);
+  font-size: 0.78rem;
+  font-weight: 300;
+  margin-top: 0.3rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.auth-lang {
+  position: absolute;
+  top: 0.9rem; right: 0.9rem;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px;
+  padding: 0.22rem 0.6rem;
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  transition: background 0.2s;
+}
+.auth-lang:hover { background: rgba(255,255,255,0.25); }
+
+.auth-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 0.85rem;
+  border: none;
+  background: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+.auth-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.auth-body { padding: 1.75rem 2.25rem 2.25rem; }
+
+.auth-panel { display: none; }
+.auth-panel.active { display: block; }
+
+.fg {
+  margin-bottom: 1rem;
+}
+.fg label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-mid);
+  margin-bottom: 0.35rem;
+}
+.fg input {
+  width: 100%;
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0.68rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.fg input:focus { border-color: var(--accent); background: var(--white); }
+
+.fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+.auth-error {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-radius: var(--r-sm);
+  padding: 0.6rem 0.85rem;
+  font-size: 0.82rem;
+  margin-bottom: 0.9rem;
+  display: none;
+}
+
+.btn-signin {
+  width: 100%;
+  background: var(--accent);
+  color: var(--white);
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 0.85rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 0.3rem;
+}
+.btn-signin:hover { background: var(--accent-hover); }
+.btn-signin:active { transform: scale(0.985); }
+
+.btn-signup {
+  width: 100%;
+  background: #8E9A91;
+  color: var(--white);
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 0.85rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 0.3rem;
+}
+.btn-signup:hover { background: #7A8780; }
+.btn-signup:active { transform: scale(0.985); }
+
+/* ═══════════════════════════════════════
+   PAGE 1 — HOME (Dashboard)
+═══════════════════════════════════════ */
+.home-hero {
+  padding: 2.5rem 1.5rem 1.5rem;
+  text-align: center;
+}
+
+.home-greeting {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.home-greeting em { font-style: italic; color: var(--accent); }
+
+.home-date {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.4rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.home-cards {
+  padding: 1rem 1.25rem 2.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.home-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  transition: all 0.22s;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.home-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 6px 28px rgba(74,122,90,0.15);
+  transform: translateY(-2px);
+}
+
+.home-card:active { transform: scale(0.97); }
+
+.home-card-icon {
+  width: 60px; height: 60px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.75rem;
+}
+
+.hci-green { background: var(--accent-light); }
+.hci-amber { background: var(--warning-light); }
+
+.home-card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.home-card-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.home-card-badge {
+  background: var(--danger-light);
+  color: var(--danger);
+  border-radius: 20px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Quick stats strip */
+.stats-strip {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  margin: 0 0 1.5rem;
+}
+
+.stat-cell {
+  flex: 1;
+  padding: 0.9rem 0.5rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-cell:last-child { border-right: none; }
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.stat-lbl {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-top: 0.2rem;
+}
+
+/* ═══════════════════════════════════════
+   PAGE 2 — EXPIRING DOCS
+═══════════════════════════════════════ */
+.exp-intro {
+  padding: 1.5rem 1.25rem 1rem;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.exp-intro p {
+  font-size: 0.85rem;
+  color: var(--text-mid);
+  line-height: 1.5;
+}
+
+.month-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.month-tab {
+  background: var(--bg-panel2);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+.month-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.exp-list {
+  padding: 1rem 1.25rem 2rem;
+}
+
+.exp-section-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin: 1rem 0 0.6rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.exp-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.exp-card:hover { border-color: var(--primary-deep); transform: translateX(3px); }
+
+.exp-card.danger { border-left: 4px solid var(--danger); }
+.exp-card.warning { border-left: 4px solid var(--warning); }
+
+.exp-card-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--bg-panel2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.exp-card-info { flex: 1; min-width: 0; }
+
+.exp-card-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exp-card-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.exp-badge {
+  padding: 0.22rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.eb-expired { background: var(--danger-light); color: var(--danger); }
+.eb-soon    { background: var(--warning-light); color: var(--warning); }
+
+.empty-exp {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+}
+.empty-exp .eico { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+/* ═══════════════════════════════════════
+   PAGE 3 — CHOOSE INSURANCE TYPE
+═══════════════════════════════════════ */
+.ins-grid {
+  padding: 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.ins-tile {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 1.35rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  transition: all 0.22s;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+}
+
+.ins-tile:hover {
+  border-color: var(--accent);
+  box-shadow: 0 5px 22px rgba(74,122,90,0.13);
+  transform: translateY(-2px);
+}
+
+.ins-tile:active { transform: scale(0.97); }
+
+.ins-tile-icon {
+  font-size: 1.75rem;
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: var(--bg-panel2);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.ins-tile-name {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.ins-tile-sub {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* ═══════════════════════════════════════
+   PAGE 4 — RECORD FORM
+═══════════════════════════════════════ */
+.form-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.ins-type-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.ins-type-icon-lg {
+  font-size: 1.6rem;
+  width: 44px; height: 44px;
+  background: var(--accent-light);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.ins-type-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  color: var(--text-main);
+}
+
+.ins-type-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+}
+
+.form-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin: 1.25rem 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-light);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.ff {
+  margin-bottom: 1rem;
+}
+.ff label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+.ff input,
+.ff select,
+.ff textarea {
+  width: 100%;
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0.68rem 0.9rem;
+  font-size: 0.88rem;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ff input:focus,
+.ff select:focus,
+.ff textarea:focus {
+  border-color: var(--accent);
+  background: var(--white);
+}
+.ff textarea { resize: vertical; min-height: 70px; }
+.ff-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+.btn-save {
+  width: 100%;
+  background: var(--accent);
+  color: var(--white);
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-top: 1.25rem;
+  transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+  box-shadow: 0 4px 14px rgba(74,122,90,0.25);
+}
+.btn-save:hover { background: var(--accent-hover); box-shadow: 0 6px 20px rgba(74,122,90,0.35); }
+.btn-save:active { transform: scale(0.985); }
+
+/* ═══════════════════════════════════════
+   TYPE BADGE COLORS (records)
+═══════════════════════════════════════ */
+.tb { display:inline-flex; align-items:center; gap:0.3rem; padding:0.2rem 0.65rem; border-radius:20px; font-size:0.7rem; font-weight:600; font-family:'JetBrains Mono',monospace; text-transform:uppercase; }
+.tb-kasko    { background:#EDF2EE; color:#3A6449; border:1px solid #C5D9CB; }
+.tb-mtpl     { background:#EAF0F6; color:#2E6090; border:1px solid #C0D4E8; }
+.tb-vcli     { background:#EBF5F0; color:#1E7A55; border:1px solid #B0D9C6; }
+.tb-green    { background:#E8F5EE; color:#1A6B44; border:1px solid #A8D4BC; }
+.tb-accident { background:#FDF3E3; color:#8A5A1A; border:1px solid #E8CFA0; }
+.tb-property { background:#F5EDF5; color:#6A3A7A; border:1px solid #D4B8D8; }
+.tb-cmr      { background:#EFF5F5; color:#2A6B6B; border:1px solid #B0CECE; }
+.tb-medical  { background:#FDECEC; color:#8C2A2A; border:1px solid #E8B8B8; }
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 1.75rem;
+  right: 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--success);
+  color: var(--success);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--r-sm);
+  font-size: 0.84rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.28s;
+  z-index: 99999;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+}
+.toast.show { opacity:1; transform:translateY(0); }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 480px) {
+  .home-cards { grid-template-columns: 1fr; }
+  .ins-grid { grid-template-columns: 1fr; }
+  .ff-row { grid-template-columns: 1fr; }
+  .fg-row { grid-template-columns: 1fr; }
+  .topbar-title { font-size: 0.92rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     AUTH PAGE
+═══════════════════════════════════════════ -->
+<div class="page active" id="pg-auth">
+  <div class="auth-card">
+    <div class="auth-head">
+      <span class="auth-logo">In<em>Sure</em></span>
+      <div class="auth-tagline" id="auth-tagline">Страхова платформа</div>
+      <button class="auth-lang" onclick="toggleAuthLang()" id="auth-lang-btn">EN</button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="atab-in" onclick="switchAuthTab('in')">Увійти</button>
+      <button class="auth-tab" id="atab-up" onclick="switchAuthTab('up')">Реєстрація</button>
+    </div>
+    <div class="auth-body">
+      <div class="auth-error" id="auth-err"></div>
+
+      <!-- Sign In -->
+      <div class="auth-panel active" id="apanel-in">
+        <div class="fg-row">
+          <div class="fg">
+            <label id="lbl-si-fn">Ім'я</label>
+            <input type="text" id="si-fn" placeholder="Іван" autocomplete="given-name" />
+          </div>
+          <div class="fg">
+            <label id="lbl-si-ln">Прізвище</label>
+            <input type="text" id="si-ln" placeholder="Коваль" autocomplete="family-name" />
+          </div>
+        </div>
+        <div class="fg">
+          <label id="lbl-si-email">Електронна пошта</label>
+          <input type="email" id="si-email" placeholder="worker@company.com" autocomplete="username" />
+        </div>
+        <div class="fg">
+          <label id="lbl-si-pass">Пароль</label>
+          <input type="password" id="si-pass" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button class="btn-signin" id="btn-si" onclick="doSignIn()">Увійти</button>
+      </div>
+
+      <!-- Sign Up -->
+      <div class="auth-panel" id="apanel-up">
+        <div class="fg-row">
+          <div class="fg">
+            <label id="lbl-su-fn">Ім'я</label>
+            <input type="text" id="su-fn" placeholder="Іван" />
+          </div>
+          <div class="fg">
+            <label id="lbl-su-ln">Прізвище</label>
+            <input type="text" id="su-ln" placeholder="Коваль" />
+          </div>
+        </div>
+        <div class="fg">
+          <label id="lbl-su-email">Електронна пошта</label>
+          <input type="email" id="su-email" placeholder="worker@company.com" autocomplete="username" />
+        </div>
+        <div class="fg">
+          <label id="lbl-su-pass">Пароль</label>
+          <input type="password" id="su-pass" placeholder="Мін. 6 символів" autocomplete="new-password" />
+        </div>
+        <button class="btn-signup" id="btn-su" onclick="doSignUp()">Зареєструватися</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: HOME DASHBOARD
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-home">
+  <div class="topbar">
+    <div style="flex:1"></div>
+    <div class="topbar-title" style="margin-right:0">
+      <span style="font-family:'Playfair Display',serif">In<em style="font-style:italic;color:var(--accent)">Sure</em></span>
+    </div>
+    <div class="topbar-right">
+      <button class="lang-pill" onclick="toggleLang()" id="lang-pill">EN</button>
+      <div class="user-avatar" id="home-avatar">ІК</div>
+      <button class="logout-btn" id="btn-logout" onclick="doLogout()">↩</button>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="stats-strip">
+      <div class="stat-cell">
+        <div class="stat-num" id="s-total">0</div>
+        <div class="stat-lbl" id="lbl-s-total">Всього</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num" id="s-thismonth" style="color:var(--warning)">0</div>
+        <div class="stat-lbl" id="lbl-s-month">Цей місяць</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num" id="s-expired" style="color:var(--danger)">0</div>
+        <div class="stat-lbl" id="lbl-s-expired">Прострочено</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num" id="s-active" style="color:var(--success)">0</div>
+        <div class="stat-lbl" id="lbl-s-active">Активних</div>
+      </div>
+    </div>
+
+    <div class="home-hero">
+      <div class="home-greeting" id="home-greeting">
+        Вітаємо, <em id="home-name">Іване</em>
+      </div>
+      <div class="home-date" id="home-date"></div>
+    </div>
+
+    <div class="home-cards">
+      <div class="home-card" onclick="goTo('pg-expiring')">
+        <div class="home-card-icon hci-amber">⏰</div>
+        <div class="home-card-title" id="lbl-card-exp">Поновлення, що спливають</div>
+        <div class="home-card-sub" id="lbl-card-exp-sub">Перегляньте клієнтів з документами, що спливають цього місяця</div>
+        <div class="home-card-badge" id="exp-badge-count">0 записів</div>
+      </div>
+      <div class="home-card" onclick="goTo('pg-ins-type')">
+        <div class="home-card-icon hci-green">➕</div>
+        <div class="home-card-title" id="lbl-card-add">Додати запис</div>
+        <div class="home-card-sub" id="lbl-card-add-sub">Оберіть тип страхування та введіть дані клієнта</div>
+        <div style="font-size:0.75rem;color:var(--text-muted)" id="lbl-card-add-types">8 типів страхування</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: EXPIRING DOCS
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-expiring">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack()">
+      <span class="back-arrow">←</span>
+      <span id="lbl-back-exp">Назад</span>
+    </button>
+    <div class="topbar-title" id="title-exp">Поновлення</div>
+    <div class="topbar-right">
+      <button class="lang-pill" onclick="toggleLang()" id="lang-pill-exp">EN</button>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="exp-intro">
+      <p id="exp-intro-text">Нижче наведено клієнтів, у яких поліс спливає цього місяця або вже прострочений. Натисніть на картку для перегляду деталей.</p>
+      <div class="month-tabs" id="month-tabs">
+        <button class="month-tab active" onclick="setExpFilter('thismonth',this)" id="mtab-this">Цей місяць</button>
+        <button class="month-tab" onclick="setExpFilter('next30',this)" id="mtab-30">30 днів</button>
+        <button class="month-tab" onclick="setExpFilter('expired',this)" id="mtab-exp">Прострочено</button>
+        <button class="month-tab" onclick="setExpFilter('all',this)" id="mtab-all">Всі</button>
+      </div>
+    </div>
+    <div class="exp-list" id="exp-list-container"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: CHOOSE INSURANCE TYPE
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-ins-type">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack()">
+      <span class="back-arrow">←</span>
+      <span id="lbl-back-ins">Назад</span>
+    </button>
+    <div class="topbar-title" id="title-ins-type">Тип страхування</div>
+    <div class="topbar-right">
+      <button class="lang-pill" onclick="toggleLang()" id="lang-pill-ins">EN</button>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div style="padding:1rem 1.25rem 0.25rem;max-width:560px;margin:0 auto">
+      <p style="font-size:0.85rem;color:var(--text-mid);line-height:1.5" id="ins-type-intro">
+        Оберіть тип страхування для цього клієнта. Форма буде адаптована відповідно до вибраного типу.
+      </p>
+    </div>
+    <div class="ins-grid" id="ins-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: RECORD FORM
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-form">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack()">
+      <span class="back-arrow">←</span>
+      <span id="lbl-back-form">Назад</span>
+    </button>
+    <div class="topbar-title" id="title-form">Новий запис</div>
+    <div class="topbar-right">
+      <button class="lang-pill" onclick="toggleLang()" id="lang-pill-form">EN</button>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="form-wrap" id="form-wrap">
+      <!-- built dynamically -->
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: RECORD DETAIL VIEW
+═══════════════════════════════════════════ -->
+<div class="page" id="pg-detail">
+  <div class="topbar">
+    <button class="back-btn" onclick="goBack()">
+      <span class="back-arrow">←</span>
+      <span id="lbl-back-detail">Назад</span>
+    </button>
+    <div class="topbar-title" id="title-detail">Деталі полісу</div>
+    <div class="topbar-right">
+      <button class="lang-pill" onclick="toggleLang()" id="lang-pill-detail">EN</button>
+    </div>
+  </div>
+  <div class="page-body">
+    <div style="max-width:560px;margin:0 auto;padding:1.5rem 1.25rem 3rem" id="detail-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────────────────
+   TRANSLATIONS
+────────────────────────────────────────── */
+const TR = {
+  uk: {
+    authTagline: 'Страхова платформа',
+    siTab: 'Увійти', suTab: 'Реєстрація',
+    siBtn: 'Увійти', suBtn: 'Зареєструватися',
+    fname: "Ім'я", lname: 'Прізвище',
+    email: 'Електронна пошта', pass: 'Пароль',
+    errFill: 'Заповніть усі обов\'язкові поля',
+    errEmail: 'Невірний формат пошти',
+    errPass: 'Мінімум 6 символів',
+    errNotFound: 'Користувача не знайдено',
+    errWrongPass: 'Невірний пароль',
+    errWrongName: 'Ім\'я або прізвище не збігаються',
+    errExists: 'Цей email вже зареєстровано',
+    greet: 'Вітаємо,',
+    total: 'Всього', thisMonth: 'Цей місяць', expired: 'Прострочено', active: 'Активних',
+    cardExp: 'Поновлення, що спливають',
+    cardExpSub: 'Перегляньте клієнтів з документами, що спливають цього місяця',
+    cardAdd: 'Додати запис',
+    cardAddSub: 'Оберіть тип страхування та введіть дані клієнта',
+    cardAddTypes: '8 типів страхування',
+    back: 'Назад',
+    expTitle: 'Поновлення',
+    expIntro: 'Нижче наведено клієнтів, у яких поліс спливає цього місяця або вже прострочений.',
+    mtabThis: 'Цей місяць', mtab30: '30 днів', mtabExpired: 'Прострочено', mtabAll: 'Всі',
+    insTypeTitle: 'Тип страхування',
+    insTypeIntro: 'Оберіть тип страхування для цього клієнта.',
+    formTitle: 'Новий запис',
+    detailTitle: 'Деталі полісу',
+    clientInfo: 'Дані клієнта',
+    policyInfo: 'Дані полісу',
+    vehicleInfo: 'Дані транспортного засобу',
+    coverageInfo: 'Покриття',
+    propertyInfo: 'Дані майна',
+    cargoInfo: 'Транспортування',
+    fname_f: "Ім'я", lname_f: 'Прізвище', doc: 'Документ / ID', phone: 'Телефон',
+    renewal: 'Дата поновлення', start: 'Дата початку', notes: 'Нотатки',
+    carMake: 'Марка авто', carModel: 'Модель', plate: 'Держ. номер',
+    zone: 'Зона', countries: 'Країни покриття', insSum: 'Страхова сума',
+    covType: 'Тип покриття', propAddr: 'Адреса', propType: 'Тип майна',
+    carrier: 'Перевізник', route: 'Маршрут', limit: 'Ліміт відповідальності',
+    plan: 'План', dependents: 'Залежних осіб',
+    saveBtn: '✓ Зберегти запис',
+    saved: '✓ Запис збережено',
+    deleted: 'Запис видалено',
+    logout: '↩',
+    records: 'записів',
+    noExpiring: 'Немає записів, що спливають у цей період.',
+    call: '📞 Дзвінок',
+    delete: 'Видалити',
+    statusActive: 'Активний', statusSoon: 'Спливає незабаром', statusExpired: 'Прострочений',
+    days: 'дн.',
+    insNames: {
+      kasko:    ['🚗','Каско','Страхування КАСКО'],
+      mtpl:     ['📋','ОСЦПВ','Обов\'язкове цивільне страхування'],
+      vcli:     ['🌐','ВЦЛі','Зелена карта / VCLi'],
+      green:    ['💚','Зелена карта','Міжнародне страхування ЗК'],
+      accident: ['🩺','Нещ. випадки','Страхування від нещасних випадків'],
+      property: ['🏠','Майно','Страхування майна'],
+      cmr:      ['🚚','CMR','Відповідальність перевізника'],
+      medical:  ['❤️','Медичне','Медичне страхування'],
+    }
+  },
+  en: {
+    authTagline: 'Insurance Platform',
+    siTab: 'Sign In', suTab: 'Sign Up',
+    siBtn: 'Sign In', suBtn: 'Create Account',
+    fname: 'First Name', lname: 'Last Name',
+    email: 'Email', pass: 'Password',
+    errFill: 'Please fill in all required fields',
+    errEmail: 'Invalid email format',
+    errPass: 'Minimum 6 characters',
+    errNotFound: 'User not found',
+    errWrongPass: 'Wrong password',
+    errWrongName: 'Name or surname does not match',
+    errExists: 'This email is already registered',
+    greet: 'Welcome,',
+    total: 'Total', thisMonth: 'This Month', expired: 'Expired', active: 'Active',
+    cardExp: 'Expiring Renewals',
+    cardExpSub: 'View clients with policies expiring this month',
+    cardAdd: 'Add Record',
+    cardAddSub: 'Choose an insurance type and enter client details',
+    cardAddTypes: '8 insurance types',
+    back: 'Back',
+    expTitle: 'Renewals',
+    expIntro: 'Clients with policies expiring this month or already expired.',
+    mtabThis: 'This Month', mtab30: '30 Days', mtabExpired: 'Expired', mtabAll: 'All',
+    insTypeTitle: 'Insurance Type',
+    insTypeIntro: 'Choose the insurance type for this client.',
+    formTitle: 'New Record',
+    detailTitle: 'Policy Details',
+    clientInfo: 'Client Info',
+    policyInfo: 'Policy Details',
+    vehicleInfo: 'Vehicle Details',
+    coverageInfo: 'Coverage',
+    propertyInfo: 'Property Details',
+    cargoInfo: 'Transport',
+    fname_f: 'First Name', lname_f: 'Last Name', doc: 'Document / ID', phone: 'Phone',
+    renewal: 'Renewal Date', start: 'Start Date', notes: 'Notes',
+    carMake: 'Car Make', carModel: 'Model', plate: 'Plate Number',
+    zone: 'Zone', countries: 'Countries', insSum: 'Insured Sum',
+    covType: 'Coverage Type', propAddr: 'Address', propType: 'Property Type',
+    carrier: 'Carrier', route: 'Route', limit: 'Liability Limit',
+    plan: 'Plan', dependents: 'Dependents',
+    saveBtn: '✓ Save Record',
+    saved: '✓ Record saved',
+    deleted: 'Record deleted',
+    logout: '↩',
+    records: 'records',
+    noExpiring: 'No records expiring in this period.',
+    call: '📞 Call',
+    delete: 'Delete',
+    statusActive: 'Active', statusSoon: 'Expiring Soon', statusExpired: 'Expired',
+    days: 'd.',
+    insNames: {
+      kasko:    ['🚗','Kasko','Kasko Vehicle Insurance'],
+      mtpl:     ['📋','MTPL','Motor Third Party Liability'],
+      vcli:     ['🌐','VCLi','Green Card / VCLi'],
+      green:    ['💚','Green Card','International Green Card'],
+      accident: ['🩺','Accident','Personal Accident Insurance'],
+      property: ['🏠','Property','Property Insurance'],
+      cmr:      ['🚚','CMR','Carrier Liability CMR'],
+      medical:  ['❤️','Medical','Medical Insurance'],
+    }
+  }
+};
+
+function t(key) { return TR[lang][key] ?? key; }
+function ti(type) { return TR[lang].insNames[type] ?? ['❓', type, '']; }
+
+/* ──────────────────────────────────────────
+   STATE
+────────────────────────────────────────── */
+let lang = 'uk';
+let authLang = 'uk';
+let currentUser = null;
+let records = [];
+let pageStack = ['pg-auth'];
+let selectedInsType = 'kasko';
+let expFilter = 'thismonth';
+
+/* ──────────────────────────────────────────
+   PAGE NAVIGATION
+────────────────────────────────────────── */
+function goTo(pageId) {
+  const current = pageStack[pageStack.length - 1];
+  if (current === pageId) return;
+
+  const currentEl = document.getElementById(current);
+  const nextEl    = document.getElementById(pageId);
+  if (!nextEl) { console.warn('goTo: page not found:', pageId); return; }
+
+  // Slide current page left (if it exists)
+  if (currentEl) {
+    currentEl.classList.remove('active');
+    currentEl.classList.add('exit-left');
+  }
+
+  // Slide next page in from right
+  nextEl.style.transform = 'translateX(100%)';
+  nextEl.classList.add('active');
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      nextEl.style.transform = '';
+    });
+  });
+
+  pageStack.push(pageId);
+
+  if (currentEl) {
+    setTimeout(() => { currentEl.classList.remove('exit-left'); }, 420);
+  }
+
+  // Page-specific init
+  if (pageId === 'pg-home')     refreshHome();
+  if (pageId === 'pg-expiring') renderExpiring();
+  if (pageId === 'pg-ins-type') renderInsGrid();
+}
+
+function goBack() {
+  if (pageStack.length <= 1) return;
+
+  const current = pageStack.pop();
+  const prev    = pageStack[pageStack.length - 1];
+
+  const currentEl = document.getElementById(current);
+  const prevEl    = document.getElementById(prev);
+
+  if (!prevEl) { console.warn('goBack: prev page not found:', prev); return; }
+
+  if (currentEl) {
+    currentEl.style.transition = 'transform 0.32s cubic-bezier(0.22,1,0.36,1)';
+    currentEl.style.transform  = 'translateX(100%)';
+    setTimeout(() => {
+      currentEl.classList.remove('active');
+      currentEl.style.transform  = '';
+      currentEl.style.transition = '';
+    }, 340);
+  }
+
+  prevEl.classList.remove('exit-left');
+  prevEl.classList.add('active');
+
+  if (prev === 'pg-home') refreshHome();
+}
+
+/* ──────────────────────────────────────────
+   AUTH LANG
+────────────────────────────────────────── */
+function toggleAuthLang() {
+  authLang = authLang === 'uk' ? 'en' : 'uk';
+  const T = TR[authLang];
+  document.getElementById('auth-lang-btn').textContent = authLang === 'uk' ? 'EN' : 'УК';
+  document.getElementById('auth-tagline').textContent = T.authTagline;
+  document.getElementById('atab-in').textContent = T.siTab;
+  document.getElementById('atab-up').textContent = T.suTab;
+  document.getElementById('btn-si').textContent = T.siBtn;
+  document.getElementById('btn-su').textContent = T.suBtn;
+  document.getElementById('lbl-si-email').textContent = T.email;
+  document.getElementById('lbl-si-pass').textContent = T.pass;
+  document.getElementById('lbl-si-fn').textContent = T.fname;
+  document.getElementById('lbl-si-ln').textContent = T.lname;
+  document.getElementById('lbl-su-fn').textContent = T.fname;
+  document.getElementById('lbl-su-ln').textContent = T.lname;
+  document.getElementById('lbl-su-email').textContent = T.email;
+  document.getElementById('lbl-su-pass').textContent = T.pass;
+}
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.auth-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('atab-' + tab).classList.add('active');
+  document.getElementById('apanel-' + tab).classList.add('active');
+  hideAuthErr();
+}
+
+/* ──────────────────────────────────────────
+   APP LANG
+────────────────────────────────────────── */
+function toggleLang() {
+  lang = lang === 'uk' ? 'en' : 'uk';
+  applyAppLang();
+}
+
+function applyAppLang() {
+  const lbl = lang === 'uk' ? 'EN' : 'УК';
+  ['lang-pill','lang-pill-exp','lang-pill-ins','lang-pill-form','lang-pill-detail']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.textContent = lbl; });
+
+  // Home
+  document.getElementById('lbl-s-total').textContent   = t('total');
+  document.getElementById('lbl-s-month').textContent   = t('thisMonth');
+  document.getElementById('lbl-s-expired').textContent = t('expired');
+  document.getElementById('lbl-s-active').textContent  = t('active');
+  document.getElementById('lbl-card-exp').textContent  = t('cardExp');
+  document.getElementById('lbl-card-exp-sub').textContent = t('cardExpSub');
+  document.getElementById('lbl-card-add').textContent  = t('cardAdd');
+  document.getElementById('lbl-card-add-sub').textContent = t('cardAddSub');
+  document.getElementById('lbl-card-add-types').textContent = t('cardAddTypes');
+  document.getElementById('btn-logout').textContent    = t('logout');
+
+  // Back labels
+  ['lbl-back-exp','lbl-back-ins','lbl-back-form','lbl-back-detail']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.textContent = t('back'); });
+
+  // Topbar titles
+  document.getElementById('title-exp').textContent       = t('expTitle');
+  document.getElementById('title-ins-type').textContent  = t('insTypeTitle');
+  document.getElementById('title-form').textContent      = t('formTitle');
+  document.getElementById('title-detail').textContent    = t('detailTitle');
+
+  document.getElementById('exp-intro-text').textContent = t('expIntro');
+  document.getElementById('ins-type-intro').textContent = t('insTypeIntro');
+
+  // Month tabs
+  document.getElementById('mtab-this').textContent = t('mtabThis');
+  document.getElementById('mtab-30').textContent   = t('mtab30');
+  document.getElementById('mtab-exp').textContent  = t('mtabExpired');
+  document.getElementById('mtab-all').textContent  = t('mtabAll');
+
+  // Re-render data pages if active
+  const cur = pageStack[pageStack.length-1];
+  if (cur === 'pg-expiring') renderExpiring();
+  if (cur === 'pg-ins-type') renderInsGrid();
+  if (cur === 'pg-home')     refreshHome();
+}
+
+/* ──────────────────────────────────────────
+   AUTH LOGIC
+────────────────────────────────────────── */
+function showAuthErr(msg) {
+  const el = document.getElementById('auth-err');
+  el.textContent = msg; el.style.display = 'block';
+}
+function hideAuthErr() {
+  document.getElementById('auth-err').style.display = 'none';
+}
+
+function getUsers() { return JSON.parse(localStorage.getItem('isUsers') || '[]'); }
+function saveUsers(u) { localStorage.setItem('isUsers', JSON.stringify(u)); }
+
+function doSignIn() {
+  const fn    = document.getElementById('si-fn').value.trim();
+  const ln    = document.getElementById('si-ln').value.trim();
+  const email = document.getElementById('si-email').value.trim();
+  const pass  = document.getElementById('si-pass').value;
+  if (!fn || !ln || !email || !pass) { showAuthErr(TR[authLang].errFill); return; }
+  const users = getUsers();
+  const user = users.find(u => u.email === email);
+  if (!user) { showAuthErr(TR[authLang].errNotFound); return; }
+  if (user.fn.toLowerCase() !== fn.toLowerCase() || user.ln.toLowerCase() !== ln.toLowerCase()) {
+    showAuthErr(TR[authLang].errWrongName); return;
+  }
+  if (user.pass !== pass) { showAuthErr(TR[authLang].errWrongPass); return; }
+  loginUser(user);
+}
+
+function doSignUp() {
+  const fn    = document.getElementById('su-fn').value.trim();
+  const ln    = document.getElementById('su-ln').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pass  = document.getElementById('su-pass').value;
+  if (!fn || !ln || !email || !pass) { showAuthErr(TR[authLang].errFill); return; }
+  if (!email.includes('@')) { showAuthErr(TR[authLang].errEmail); return; }
+  if (pass.length < 6) { showAuthErr(TR[authLang].errPass); return; }
+  const users = getUsers();
+  if (users.find(u => u.email === email)) { showAuthErr(TR[authLang].errExists); return; }
+  const user = { id: Date.now(), fn, ln, email, pass };
+  users.push(user);
+  saveUsers(users);
+  loginUser(user);
+}
+
+function loginUser(user) {
+  currentUser = user;
+  lang = 'uk';
+  localStorage.setItem('isSession', JSON.stringify(user));
+  records = JSON.parse(localStorage.getItem('isRec_' + user.id) || '[]');
+
+  // Set avatar & name
+  const initials = (user.fn[0] || '') + (user.ln[0] || '');
+  document.getElementById('home-avatar').textContent = initials.toUpperCase();
+  document.getElementById('home-name').textContent = user.fn;
+  document.getElementById('home-greeting').childNodes[0].textContent = t('greet') + ' ';
+
+  // Transition from auth to home
+  const authEl = document.getElementById('pg-auth');
+  authEl.style.transition = 'opacity 0.4s, transform 0.4s';
+  authEl.style.opacity = '0';
+  authEl.style.transform = 'scale(0.97)';
+  setTimeout(() => {
+    authEl.classList.remove('active');
+    authEl.style.transition = '';
+    authEl.style.opacity = '';
+    authEl.style.transform = '';
+    pageStack = [];
+    goTo('pg-home');
+    applyAppLang();
+  }, 380);
+}
+
+function doLogout() {
+  localStorage.removeItem('isSession');
+  currentUser = null; records = [];
+  pageStack = [];
+
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active', 'exit-left');
+  });
+
+  // Show auth
+  const authEl = document.getElementById('pg-auth');
+  authEl.style.opacity = '0';
+  authEl.classList.add('active');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      authEl.style.transition = 'opacity 0.35s';
+      authEl.style.opacity = '1';
+      setTimeout(() => { authEl.style.transition = ''; }, 400);
+    });
+  });
+  pageStack = ['pg-auth'];
+}
+
+/* ──────────────────────────────────────────
+   HOME REFRESH
+────────────────────────────────────────── */
+function refreshHome() {
+  if (!currentUser) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const yr = today.getFullYear(), mo = today.getMonth();
+
+  const total     = records.length;
+  const expiredN  = records.filter(r => statusOf(r.renewal).code === 'exp').length;
+  const soonN     = records.filter(r => {
+    const rd = new Date(r.renewal);
+    return rd >= today && rd.getFullYear() === yr && rd.getMonth() === mo;
+  }).length;
+  const activeN   = records.filter(r => statusOf(r.renewal).code === 'ok').length;
+
+  document.getElementById('s-total').textContent    = total;
+  document.getElementById('s-thismonth').textContent = soonN;
+  document.getElementById('s-expired').textContent  = expiredN;
+  document.getElementById('s-active').textContent   = activeN;
+
+  const expBadge = expiredN + soonN;
+  document.getElementById('exp-badge-count').textContent =
+    expBadge + ' ' + t('records');
+
+  const dayNames = lang === 'uk'
+    ? ['неділя','понеділок','вівторок','середа','четвер','п\'ятниця','субота']
+    : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const monthNames = lang === 'uk'
+    ? ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня']
+    : ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  const now = new Date();
+  document.getElementById('home-date').textContent =
+    dayNames[now.getDay()] + ', ' + now.getDate() + ' ' + monthNames[now.getMonth()] + ' ' + now.getFullYear();
+
+  document.getElementById('home-name').textContent = currentUser.fn;
+  document.getElementById('home-greeting').childNodes[0].textContent = t('greet') + ' ';
+}
+
+/* ──────────────────────────────────────────
+   STATUS HELPER
+────────────────────────────────────────── */
+function statusOf(renewalDate) {
+  if (!renewalDate) return { code: 'ok', label: '—', cls: 'eb-soon' };
+  const today = new Date(); today.setHours(0,0,0,0);
+  const rd = new Date(renewalDate);
+  const diff = Math.ceil((rd - today) / 86400000);
+  if (diff < 0)  return { code: 'exp',  label: t('statusExpired'), cls: 'eb-expired', diff };
+  if (diff <= 30) return { code: 'soon', label: diff + ' ' + t('days'), cls: 'eb-soon', diff };
+  return { code: 'ok', label: t('statusActive'), cls: '', diff };
+}
+
+/* ──────────────────────────────────────────
+   EXPIRING LIST
+────────────────────────────────────────── */
+function setExpFilter(f, btn) {
+  expFilter = f;
+  document.querySelectorAll('.month-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderExpiring();
+}
+
+function renderExpiring() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const yr = today.getFullYear(), mo = today.getMonth();
+
+  let filtered = records.filter(r => {
+    if (!r.renewal) return false;
+    const rd = new Date(r.renewal);
+    const diff = Math.ceil((rd - today) / 86400000);
+    if (expFilter === 'thismonth') return rd.getFullYear() === yr && rd.getMonth() === mo && diff >= 0;
+    if (expFilter === 'next30')    return diff >= 0 && diff <= 30;
+    if (expFilter === 'expired')   return diff < 0;
+    return true; // all
+  });
+
+  // Sort by renewal date
+  filtered.sort((a, b) => new Date(a.renewal) - new Date(b.renewal));
+
+  const c = document.getElementById('exp-list-container');
+  if (filtered.length === 0) {
+    c.innerHTML = `<div class="empty-exp"><div class="eico">📭</div><p>${t('noExpiring')}</p></div>`;
+    return;
+  }
+
+  c.innerHTML = filtered.map(r => {
+    const st = statusOf(r.renewal);
+    const ins = ti(r.type);
+    const dateStr = r.renewal ? new Date(r.renewal).toLocaleDateString(lang === 'uk' ? 'uk-UA' : 'en-GB', {day:'2-digit',month:'short',year:'numeric'}) : '—';
+    const cls = st.code === 'exp' ? 'danger' : 'warning';
+
+    return `<div class="exp-card ${cls}" onclick="showDetail(${r.id})">
+      <div class="exp-card-icon">${ins[0]}</div>
+      <div class="exp-card-info">
+        <div class="exp-card-name">${r.fname} ${r.lname}</div>
+        <div class="exp-card-meta">${ins[1]} · ${r.phone} · ${dateStr}</div>
+      </div>
+      <span class="exp-badge ${st.cls}">${st.label}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ──────────────────────────────────────────
+   INSURANCE TYPE GRID
+────────────────────────────────────────── */
+function renderInsGrid() {
+  const types = ['kasko','mtpl','vcli','green','accident','property','cmr','medical'];
+  document.getElementById('ins-grid').innerHTML = types.map(type => {
+    const [icon, name, desc] = ti(type);
+    return `<div class="ins-tile" onclick="selectInsType('${type}')">
+      <div class="ins-tile-icon">${icon}</div>
+      <div class="ins-tile-name">${name}</div>
+      <div class="ins-tile-sub">${desc}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectInsType(type) {
+  selectedInsType = type;
+  buildForm(type);
+  goTo('pg-form');
+}
+
+/* ──────────────────────────────────────────
+   FORM BUILDER
+────────────────────────────────────────── */
+function buildForm(type) {
+  const [icon, name, desc] = ti(type);
+  document.getElementById('title-form').textContent = t('formTitle');
+
+  // Default renewal = 1 year from today, start = today
+  const today = new Date().toISOString().split('T')[0];
+  const nextYear = new Date(Date.now() + 365*86400000).toISOString().split('T')[0];
+
+  let typeFields = '';
+
+  if (type === 'kasko' || type === 'mtpl' || type === 'vcli' || type === 'green') {
+    typeFields = `
+    <div class="form-section-label">${t('vehicleInfo')}</div>
+    <div class="ff-row">
+      <div class="ff"><label>${t('carMake')}</label><input type="text" id="ff-carmake" placeholder="Toyota" /></div>
+      <div class="ff"><label>${t('carModel')}</label><input type="text" id="ff-carmodel" placeholder="Camry" /></div>
+    </div>
+    <div class="ff"><label>${t('plate')}</label><input type="text" id="ff-plate" placeholder="AA 1234 BB" /></div>
+    ${(type === 'vcli' || type === 'green') ? `
+    <div class="ff"><label>${type==='vcli' ? t('countries') : t('zone')}</label>
+      ${type==='vcli'
+        ? `<input type="text" id="ff-extra" placeholder="UA, PL, DE, FR..." />`
+        : `<select id="ff-extra"><option>Є2 (${lang==='uk'?'Усі члени':'All members'})</option><option>Є3 (${lang==='uk'?'Розширена':'Extended'})</option></select>`
+      }
+    </div>` : ''}`;
+  } else if (type === 'accident') {
+    typeFields = `
+    <div class="form-section-label">${t('coverageInfo')}</div>
+    <div class="ff-row">
+      <div class="ff"><label>${t('insSum')}</label><input type="text" id="ff-sum" placeholder="500 000 грн" /></div>
+      <div class="ff"><label>${t('covType')}</label>
+        <select id="ff-covtype">
+          <option>${lang==='uk'?'24 год':'24hr'}</option>
+          <option>${lang==='uk'?'На роботі':'At Work'}</option>
+          <option>${lang==='uk'?'Транспортний':'Transport'}</option>
+        </select>
+      </div>
+    </div>`;
+  } else if (type === 'property') {
+    typeFields = `
+    <div class="form-section-label">${t('propertyInfo')}</div>
+    <div class="ff"><label>${t('propAddr')}</label><input type="text" id="ff-addr" placeholder="${lang==='uk'?'вул. Хрещатик, 1, Київ':'123 Main St, Kyiv'}" /></div>
+    <div class="ff-row">
+      <div class="ff"><label>${t('propType')}</label>
+        <select id="ff-proptype">
+          <option>${lang==='uk'?'Квартира':'Apartment'}</option>
+          <option>${lang==='uk'?'Будинок':'House'}</option>
+          <option>${lang==='uk'?'Комерційна':'Commercial'}</option>
+        </select>
+      </div>
+      <div class="ff"><label>${t('insSum')}</label><input type="text" id="ff-sum" placeholder="1 000 000 грн" /></div>
+    </div>`;
+  } else if (type === 'cmr') {
+    typeFields = `
+    <div class="form-section-label">${t('cargoInfo')}</div>
+    <div class="ff"><label>${t('carrier')}</label><input type="text" id="ff-carrier" placeholder="${lang==='uk'?'ТОВ Логістика':'Logistics LLC'}" /></div>
+    <div class="ff-row">
+      <div class="ff"><label>${t('route')}</label><input type="text" id="ff-route" placeholder="UA → DE" /></div>
+      <div class="ff"><label>${t('limit')}</label><input type="text" id="ff-limit" placeholder="500 000 EUR" /></div>
+    </div>`;
+  } else if (type === 'medical') {
+    typeFields = `
+    <div class="form-section-label">${t('coverageInfo')}</div>
+    <div class="ff-row">
+      <div class="ff"><label>${t('plan')}</label>
+        <select id="ff-plan">
+          <option>${lang==='uk'?'Базовий':'Basic'}</option>
+          <option>${lang==='uk'?'Стандартний':'Standard'}</option>
+          <option>${lang==='uk'?'Преміум':'Premium'}</option>
+          <option>${lang==='uk'?'Сімейний':'Family'}</option>
+        </select>
+      </div>
+      <div class="ff"><label>${t('dependents')}</label><input type="number" id="ff-dep" placeholder="0" min="0" /></div>
+    </div>`;
+  }
+
+  document.getElementById('form-wrap').innerHTML = `
+    <div class="ins-type-header">
+      <div class="ins-type-icon-lg">${icon}</div>
+      <div>
+        <div class="ins-type-name">${name}</div>
+        <div class="ins-type-desc">${desc}</div>
+      </div>
+    </div>
+
+    <div class="form-section-label">${t('clientInfo')}</div>
+    <div class="ff-row">
+      <div class="ff"><label>${t('fname_f')}</label><input type="text" id="ff-fname" placeholder="${lang==='uk'?'Іван':'John'}" /></div>
+      <div class="ff"><label>${t('lname_f')}</label><input type="text" id="ff-lname" placeholder="${lang==='uk'?'Коваль':'Smith'}" /></div>
+    </div>
+    <div class="ff"><label>${t('doc')}</label><input type="text" id="ff-doc" placeholder="AB1234567" /></div>
+    <div class="ff"><label>${t('phone')}</label><input type="tel" id="ff-phone" placeholder="+380 XX XXX XXXX" /></div>
+
+    ${typeFields}
+
+    <div class="form-section-label">${t('policyInfo')}</div>
+    <div class="ff-row">
+      <div class="ff"><label>${t('renewal')}</label><input type="date" id="ff-renewal" value="${nextYear}" /></div>
+      <div class="ff"><label>${t('start')}</label><input type="date" id="ff-start" value="${today}" /></div>
+    </div>
+    <div class="ff"><label>${t('notes')}</label><textarea id="ff-notes" placeholder="${lang==='uk'?'Додаткова інформація...':'Additional notes...'}"></textarea></div>
+
+    <button class="btn-save" onclick="saveRecord()">${t('saveBtn')}</button>
+  `;
+}
+
+/* ──────────────────────────────────────────
+   SAVE RECORD
+────────────────────────────────────────── */
+function gv(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+function saveRecord() {
+  const fname   = gv('ff-fname');
+  const lname   = gv('ff-lname');
+  const doc     = gv('ff-doc');
+  const phone   = gv('ff-phone');
+  const renewal = gv('ff-renewal');
+  const start   = gv('ff-start');
+
+  if (!fname || !lname || !doc || !phone || !renewal) {
+    showToast(t('errFill'), true); return;
+  }
+
+  const r = {
+    id: Date.now(),
+    type: selectedInsType,
+    fname, lname, doc, phone, renewal, start,
+    notes: gv('ff-notes'),
+    createdAt: new Date().toISOString(),
+    // type-specific
+    carMake: gv('ff-carmake'), carModel: gv('ff-carmodel'), plate: gv('ff-plate'),
+    extra: gv('ff-extra'),
+    sum: gv('ff-sum'), covType: gv('ff-covtype'),
+    addr: gv('ff-addr'), propType: gv('ff-proptype'),
+    carrier: gv('ff-carrier'), route: gv('ff-route'), limit: gv('ff-limit'),
+    plan: gv('ff-plan'), dep: gv('ff-dep'),
+  };
+
+  records.unshift(r);
+  saveRecords();
+  showToast(t('saved'));
+
+  // Go back to home (pop the form AND the ins-type pages)
+  setTimeout(() => {
+    // Pop back to home
+    while (pageStack.length > 1 && pageStack[pageStack.length-1] !== 'pg-home') {
+      pageStack.pop();
+    }
+    // Force-navigate to home
+    document.querySelectorAll('.page').forEach(p => {
+      p.classList.remove('active','exit-left');
+      p.style.transform = '';
+    });
+    document.getElementById('pg-home').classList.add('active');
+    pageStack = ['pg-home'];
+    refreshHome();
+  }, 500);
+}
+
+function saveRecords() {
+  if (currentUser) localStorage.setItem('isRec_' + currentUser.id, JSON.stringify(records));
+}
+
+/* ──────────────────────────────────────────
+   DETAIL VIEW
+────────────────────────────────────────── */
+function showDetail(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  const [icon, name] = ti(r.type);
+  const st = statusOf(r.renewal);
+  const dateStr = d => d ? new Date(d).toLocaleDateString(lang === 'uk' ? 'uk-UA' : 'en-GB', {day:'2-digit',month:'long',year:'numeric'}) : '—';
+
+  const fields = [];
+  if (r.carMake || r.carModel) fields.push([t('carMake') + ' / ' + t('carModel'), [r.carMake,r.carModel].filter(Boolean).join(' ')]);
+  if (r.plate)    fields.push([t('plate'), r.plate]);
+  if (r.extra)    fields.push([t('zone') + ' / ' + t('countries'), r.extra]);
+  if (r.sum)      fields.push([t('insSum'), r.sum]);
+  if (r.covType)  fields.push([t('covType'), r.covType]);
+  if (r.addr)     fields.push([t('propAddr'), r.addr]);
+  if (r.propType) fields.push([t('propType'), r.propType]);
+  if (r.carrier)  fields.push([t('carrier'), r.carrier]);
+  if (r.route)    fields.push([t('route'), r.route]);
+  if (r.limit)    fields.push([t('limit'), r.limit]);
+  if (r.plan)     fields.push([t('plan'), r.plan]);
+  if (r.dep)      fields.push([t('dependents'), r.dep]);
+  if (r.notes)    fields.push([t('notes'), r.notes]);
+
+  const extraRows = fields.map(([k,v]) => `
+    <div style="display:flex;justify-content:space-between;padding:0.65rem 0;border-bottom:1px solid var(--border-light);gap:1rem">
+      <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap">${k}</span>
+      <span style="font-size:0.88rem;color:var(--text-main);text-align:right">${v}</span>
+    </div>`).join('');
+
+  document.getElementById('detail-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:1.25rem;box-shadow:var(--shadow-sm)">
+      <div style="font-size:2rem;width:54px;height:54px;background:var(--accent-light);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${icon}</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--text-main)">${r.fname} ${r.lname}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.2rem;font-family:'JetBrains Mono',monospace">${r.doc} · ${r.phone}</div>
+        <div style="margin-top:0.5rem"><span class="tb tb-${r.type}">${icon} ${name}</span></div>
+      </div>
+    </div>
+
+    <div style="background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:0 1.1rem 0.5rem;box-shadow:var(--shadow-sm)">
+      <div style="display:flex;justify-content:space-between;padding:0.65rem 0;border-bottom:1px solid var(--border-light);gap:1rem">
+        <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em">${t('renewal')}</span>
+        <span style="font-size:0.88rem;color:var(--text-main)">${dateStr(r.renewal)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.65rem 0;border-bottom:1px solid var(--border-light);gap:1rem">
+        <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em">${t('start')}</span>
+        <span style="font-size:0.88rem;color:var(--text-main)">${dateStr(r.start)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.65rem 0;border-bottom:${fields.length?'1px solid var(--border-light)':'none'};gap:1rem;align-items:center">
+        <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em">${lang==='uk'?'Статус':'Status'}</span>
+        <span class="exp-badge ${st.cls}" style="font-size:0.78rem">${st.label}</span>
+      </div>
+      ${extraRows}
+    </div>
+
+    <div style="display:flex;gap:0.75rem;margin-top:1.25rem">
+      <a href="tel:${r.phone}" style="flex:1;background:var(--accent-light);color:var(--accent);border:1.5px solid var(--accent);border-radius:var(--r-sm);padding:0.75rem;text-align:center;font-weight:600;font-size:0.88rem;text-decoration:none;display:block">
+        ${t('call')} ${r.phone}
+      </a>
+      <button onclick="deleteRecord(${r.id})" style="background:var(--danger-light);color:var(--danger);border:1.5px solid var(--danger);border-radius:var(--r-sm);padding:0.75rem 1rem;font-weight:600;font-size:0.88rem">
+        ${t('delete')}
+      </button>
+    </div>
+  `;
+
+  goTo('pg-detail');
+}
+
+function deleteRecord(id) {
+  records = records.filter(r => r.id !== id);
+  saveRecords();
+  showToast(t('deleted'));
+  goBack();
+  setTimeout(() => {
+    const cur = pageStack[pageStack.length-1];
+    if (cur === 'pg-expiring') renderExpiring();
+    if (cur === 'pg-home') refreshHome();
+  }, 400);
+}
+
+/* ──────────────────────────────────────────
+   TOAST
+────────────────────────────────────────── */
+function showToast(msg, isErr = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.borderColor = isErr ? 'var(--danger)' : 'var(--success)';
+  el.style.color       = isErr ? 'var(--danger)' : 'var(--success)';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ──────────────────────────────────────────
+   BOOT — check for saved session
+────────────────────────────────────────── */
+(function boot() {
+  const session = localStorage.getItem('isSession');
+  if (session) {
+    try {
+      const user = JSON.parse(session);
+      currentUser = user;
+      records = JSON.parse(localStorage.getItem('isRec_' + user.id) || '[]');
+      const initials = (user.fn[0]||'') + (user.ln[0]||'');
+      document.getElementById('home-avatar').textContent = initials.toUpperCase();
+
+      // Skip auth page, go straight to home
+      document.getElementById('pg-auth').classList.remove('active');
+      pageStack = [];
+      goTo('pg-home');
+      applyAppLang();
+    } catch(e) { /* invalid session, show auth */ }
+  }
+})();
+</script>
+</body>
+</html>
